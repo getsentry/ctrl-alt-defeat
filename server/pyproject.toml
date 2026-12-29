@@ -32,3 +32,9 @@ dev = [
 [tool.uv]
 # An application deployed from source, not a distributable package.
 package = false
+
+[[tool.uv.index]]
+# Sentry's mirror of public PyPI, which screens packages with Socket.
+name = "sfw"
+url = "https://sfw.security.sentry.io/pypi/simple"
+default = true
