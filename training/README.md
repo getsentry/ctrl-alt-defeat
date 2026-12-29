@@ -30,8 +30,8 @@ prevents it.
 ```sh
 cd /Users/danfuller/code/ctrlaltdefeat_training
 
-./.venv/bin/python training/train.py --generations 20 --population 24 --runs 8
-./.venv/bin/python training/measure.py
+uv run --locked --project server python training/train.py --generations 20 --population 24 --runs 8
+uv run --locked --project server python training/measure.py
 ```
 
 Training writes `training/archive.db` (the builds) and `training/checkpoints/`

@@ -10,8 +10,8 @@ The Sentry Autobattler is now fully integrated with server-authoritative invento
 
 ```bash
 cd server
-pip install -r requirements.txt
-TEST_MODE=true python main.py
+uv sync --locked
+TEST_MODE=true uv run --locked python main.py
 ```
 
 Server will run at `http://localhost:8000`

@@ -69,10 +69,10 @@ Valid grid positions (on containers):
 
 ### Prerequisites
 
-1. **Python 3.8+** with dependencies:
+1. **[uv](https://docs.astral.sh/uv/)**, which installs Python and the dependencies:
    ```bash
    cd server
-   pip install -r requirements.txt
+   uv sync --locked
    ```
 
 2. **Godot 4.x** (optional, for client tests)

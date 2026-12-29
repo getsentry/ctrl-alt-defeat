@@ -16,11 +16,13 @@ RUN apt-get update && apt-get install -y \
 # Set working directory
 WORKDIR /app
 
-# Copy only requirements first (changes occasionally)
-COPY requirements.txt .
+# Copy only the lockfile first (changes occasionally)
+COPY --from=ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f /uv /usr/local/bin/uv
+ENV UV_COMPILE_BYTECODE=1 UV_NO_CACHE=1 UV_PYTHON_DOWNLOADS=never
+COPY pyproject.toml uv.lock ./
 
-# Install Python dependencies to user directory
-RUN pip install --user --no-cache-dir -r requirements.txt
+# Install Python dependencies into /app/.venv
+RUN uv sync --locked --no-dev
 
 # ============================================
 # Stage 2: Production image
@@ -39,8 +41,8 @@ RUN useradd -m -u 1000 appuser
 # Layer 3: Set up directory structure (rarely changes)
 WORKDIR /app
 
-# Layer 4: Copy Python packages (changes when requirements change)
-COPY --from=builder --chown=appuser:appuser /root/.local /home/appuser/.local
+# Layer 4: Copy Python packages (changes when the lockfile changes)
+COPY --from=builder --chown=appuser:appuser /app/.venv /app/.venv
 
 # Layer 5: Copy application code (changes most frequently)
 COPY --chown=appuser:appuser . .
@@ -48,8 +50,8 @@ COPY --chown=appuser:appuser . .
 # Switch to non-root user
 USER appuser
 
-# Add local bin to PATH
-ENV PATH=/home/appuser/.local/bin:$PATH
+# Add the virtualenv to PATH
+ENV PATH=/app/.venv/bin:$PATH
 
 # Expose port
 EXPOSE 8000
