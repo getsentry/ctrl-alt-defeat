@@ -4,11 +4,11 @@ Commands that work, as of 2026-08-14.
 
 ## Prerequisites
 
-**Python 3.11** and a virtual environment:
+**[uv](https://docs.astral.sh/uv/)**, which installs Python 3.11 and the locked
+dependencies into `server/.venv`:
 
 ```bash
-uv venv --python 3.11 .venv
-uv pip install --python .venv/bin/python -r server/requirements.txt pytest pytest-asyncio
+make sync
 ```
 
 **Godot 4.4.1.** The version matters. `client/project.godot` records
@@ -46,7 +46,7 @@ DB_HOST=localhost:5434 \
 DB_NAME=ctrl_alt_defeat_server_tests \
 DATABASE_URL="postgresql://postgres:postgres@localhost:5434/ctrl_alt_defeat_server_tests" \
 TEST_MODE=true \
-../.venv/bin/python -m pytest tests/ -q
+uv run --locked python -m pytest tests/ -q
 ```
 
 Expected: **216 passed, 0 failed, 2 skipped, in about 20 seconds.**
@@ -71,7 +71,7 @@ the server yourself and call Godot directly.
 ```bash
 # 1. Start a test server
 cd server
-TEST_MODE=true ../.venv/bin/python main.py \
+TEST_MODE=true uv run --locked python main.py \
   --port 8081 --db-host localhost:5434 --db-name ctrl_alt_defeat_client_test &
 
 # 2. Run one or more test scripts.

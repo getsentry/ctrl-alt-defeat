@@ -3,7 +3,7 @@
 help:
 	@echo "Available commands:"
 	@echo "  make develop    - Setup development environment"
-	@echo "  make sync       - Sync dependencies using devenv"
+	@echo "  make sync       - Sync dependencies using uv and install the git hooks"
 	@echo "  make test       - Run all tests"
 	@echo "  make server     - Start the FastAPI server"
 	@echo "  make clean      - Clean up generated files"
@@ -13,25 +13,14 @@ develop: sync
 	@echo "Development environment ready!"
 
 sync:
-	@if [ -f ".venv/bin/python" ]; then \
-		.venv/bin/python devenv/sync.py; \
-	else \
-		python3 devenv/sync.py; \
-	fi
+	uv sync --locked --project server
+	uv run --locked --project server pre-commit install
 
 test:
-	@if [ -f ".venv/bin/python" ]; then \
-		cd server && ../.venv/bin/python -m pytest -v; \
-	else \
-		cd server && python -m pytest -v; \
-	fi
+	cd server && uv run --locked python -m pytest -v
 
 server:
-	@if [ -f ".venv/bin/python" ]; then \
-		cd server && ../.venv/bin/python main.py; \
-	else \
-		cd server && python main.py; \
-	fi
+	cd server && uv run --locked python main.py
 
 clean:
 	@echo "Cleaning up..."
@@ -57,7 +46,3 @@ direnv-help:
 	@echo "If you see errors:"
 	@echo "  1. Run 'make sync' to install dependencies"
 	@echo "  2. Run 'direnv allow' to reload the environment"
-	@echo ""
-	@echo "To use devenv for dependency management:"
-	@echo "  1. Install devenv: https://github.com/getsentry/devenv#install"
-	@echo "  2. Run 'devenv sync' to sync all dependencies"

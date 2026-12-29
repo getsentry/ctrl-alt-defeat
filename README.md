@@ -20,20 +20,18 @@ autobattler/
 ## Setup
 
 ### Prerequisites
-- Python 3.10+
+- [uv](https://docs.astral.sh/uv/)
 - Godot 4.3
-- pip
 
 ### Server Setup
 1. Install Python dependencies:
 ```bash
-cd server
-pip install fastapi uvicorn pydantic
+make sync
 ```
 
 2. Start the server:
 ```bash
-python main.py
+make server
 ```
 The server will run on http://localhost:8000
 
@@ -81,7 +79,7 @@ The server will run on http://localhost:8000
 ### Running Tests
 ```bash
 cd server
-python -m pytest test_battle_engine.py -v
+uv run --locked python -m pytest test_battle_engine.py -v
 ```
 
 ### Key Systems

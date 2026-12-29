@@ -14,9 +14,12 @@ RUN useradd -m -u 1000 appuser
 WORKDIR /app
 
 # Layer 4: Python dependencies (changes occasionally)
-# This layer only rebuilds when requirements.txt changes
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# This layer only rebuilds when the lockfile changes
+COPY --from=ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f /uv /usr/local/bin/uv
+ENV UV_COMPILE_BYTECODE=1 UV_NO_CACHE=1 UV_PYTHON_DOWNLOADS=never
+COPY pyproject.toml uv.lock ./
+RUN uv sync --locked --no-dev
+ENV PATH="/app/.venv/bin:$PATH"
 
 # Layer 5: Application code (changes most frequently)
 # This is last so code changes don't bust the cache
